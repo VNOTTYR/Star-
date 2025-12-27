@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نجمة الأمل - Star Surprise</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(circle, #1a1a2e, #16213e);
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  h1 {
+    margin: 10px 0;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    font-size: 24px;
+  }
+
+  #game-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    border: 4px solid #4e4e6a;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  .star {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: gold;
+    transition: all 0.1s ease;
+    filter: drop-shadow(0 0 5px gold);
+    clip-path: polygon(
+      50% 0%, 61% 35%, 98% 35%, 
+      68% 57%, 79% 91%, 50% 70%, 
+      21% 91%, 32% 57%, 2% 35%, 
+      39% 35%
+    );
+  }
+
+  .goal {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: #ff69b4;
+    border-radius: 50%;
+    box-shadow: 0 0 15px #ff69b4;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.8; }
+  }
+
+  #controls {
+    display: grid;
+    grid-template-columns: repeat(3, 50px);
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .btn:active { background: rgba(255, 255, 255, 0.4); }
+  .up { grid-column: 2; }
+  .left { grid-column: 1; }
+  .right { grid-column: 3; }
+  .down { grid-column: 2; }
+
+  #message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 30px;
+    border-radius: 20px;
+    border: 2px solid #ffd700;
+    text-align: center;
+    display: none;
+    z-index: 10;
+    width: 80%;
+    max-width: 400px;
+    font-size: 20px;
+    color: #ffd700;
+    font-family: 'Times New Roman', serif;
+    animation: fadeIn 1s;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<h1>⭐ حرّك النجمة نحو الهدف ⭐</h1>
+
+<div id="game-container">
+  <div class="star" id="star"></div>
+  <div class="goal" id="goal"></div>
+</div>
+
+<div id="controls">
+  <button class="btn up" onclick="move('Up')">↑</button>
+  <button class="btn left" onclick="move('Left')">←</button>
+  <button class="btn right" onclick="move('Right')">→</button>
+  <button class="btn down" onclick="move('Down')">↓</button>
+</div>
+
+<div id="message">
+  𝑻𝒉𝒊𝒔 𝒊𝒔 𝒋𝒖𝒔𝒕 𝒂 𝒔𝒎𝒂𝒍𝒍 𝒓𝒆𝒎𝒊𝒏𝒅𝒆𝒓 𝒕𝒉𝒂𝒕 𝒆𝒗𝒆𝒏 𝒂𝒇𝒕𝒆𝒓 𝒉𝒆𝒂𝒗𝒚 𝒅𝒂𝒚𝒔,<br>
+  𝒌𝒊𝒏𝒅𝒏𝒆𝒔𝒔 𝒔𝒕𝒊𝒍𝒍 𝒇𝒊𝒏𝒅𝒔 𝒊𝒕𝒔 𝒘𝒂𝒚,<br>
+  𝒂𝒏𝒅 𝒃𝒆𝒕𝒕𝒆𝒓 𝒎𝒐𝒎𝒆𝒏𝒕𝒔 𝒂𝒓𝒆 𝒂𝒍𝒘𝒂𝒚𝒔 𝒄𝒍𝒐𝒔𝒆𝒓 𝒕𝒉𝒂𝒏 𝒕𝒉𝒆𝒚 𝒔𝒆𝒆𝒎.<br><br>
+  𝑾𝒊𝒔𝒉𝒊𝒏𝒈 𝒚𝒐𝒖 𝒂 𝒚𝒆𝒂𝒓 𝒕𝒉𝒂𝒕 𝒇𝒆𝒆𝒍𝒔 𝒍𝒊𝒈𝒉𝒕𝒆𝒓,<br>
+  𝒄𝒂𝒍𝒎𝒆𝒓,<br>
+  𝒂𝒏𝒅 𝒌𝒊𝒏𝒅𝒆𝒓 𝒕𝒐 𝒚𝒐𝒖.
+  <br><br>
+  <button onclick="location.reload()" style="background: gold; border:none; padding: 5px 15px; border-radius: 5px; cursor:pointer;">إعادة اللعب</button>
+</div>
+
+<script>
+const star = document.getElementById('star');
+const goal = document.getElementById('goal');
+const message = document.getElementById('message');
+const container = document.getElementById('game-container');
+
+const step = 30; // مقدار الحركة
+let starPos = { x: 0, y: 0 };
+let goalPos = { x: 270, y: 270 }; 
+
+function updatePositions() {
+  star.style.left = starPos.x + 'px';
+  star.style.top = starPos.y + 'px';
+  goal.style.left = goalPos.x + 'px';
+  goal.style.top = goalPos.y + 'px';
+}
+
+function move(direction) {
+  if (message.style.display === 'block') return;
+
+  if (direction === 'Up' && starPos.y > 0) starPos.y -= step;
+  if (direction === 'Down' && starPos.y < container.clientHeight - 30) starPos.y += step;
+  if (direction === 'Left' && starPos.x > 0) starPos.x -= step;
+  if (direction === 'Right' && starPos.x < container.clientWidth - 30) starPos.x += step;
+
+  updatePositions();
+
+  // التحقق من الوصول (مع هامش بسيط للخطأ)
+  if (Math.abs(starPos.x - goalPos.x) < 10 && Math.abs(starPos.y - goalPos.y) < 10) {
+    message.style.display = 'block';
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if(e.key.startsWith('Arrow')) {
+    move(e.key.replace('Arrow', ''));
+  }
+});
+
+updatePositions();
+</script>
+
+</body>
+</html>
